@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гулдана тәте - Туған күніңізбен!</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --pink: #ff477e;
+            --soft-pink: #f5ddef;
+            --green: #2c5e50;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            height: 100%;
+            background-color: var(--soft-pink);
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+
+        #intro-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.8s ease-in-out;
+        }
+
+        .cake-btn { font-size: 140px; cursor: pointer; animation: cakePulse 2s infinite; }
+        .hint-text { margin-top: 20px; padding: 10px 25px; background: var(--pink); color: white; border-radius: 50px; font-weight: bold; }
+
+        .content-wrapper {
+            opacity: 0;
+            filter: blur(25px);
+            transform: scale(0.85);
+            transition: all 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .content-wrapper.active { opacity: 1; filter: blur(0); transform: scale(1); }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            width: 90%;
+            max-width: 380px;
+            padding: 30px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .music-btn, .send-btn {
+            background: var(--pink); /* Енді екі батырма да Pink (Розовый) */
+            color: white; border: none;
+            padding: 15px 40px; border-radius: 50px;
+            font-size: 16px; cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(255, 71, 126, 0.4);
+            transition: 0.5s;
+            margin-top: 15px;
+        }
+
+        .wish-list { margin: 20px 0; }
+        .wish-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px;
+            border-radius: 15px;
+            border-left: 6px solid var(--pink);
+            text-align: left;
+            font-size: 14px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        .write-wish-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            border-radius: 15px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            font-family: inherit;
+            resize: none;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        @keyframes cakePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="intro-overlay">
+        <div class="cake-btn" onclick="startApp()">🎂</div>
+        <div class="hint-text">Тортты басыңыз 👆</div>
+    </div>
+
+    <div id="main-content" class="content-wrapper">
+        <div class="card" id="tilt-card">
+            <h1 class="animate__animated animate__fadeInDown">Юсупова Гулдана тәте</h1>
+            <p style="color: #7f8c8d;">Туған күніңізбен!</p>
+
+            <button id="musicBtn" class="music-btn" onclick="toggleMusic()">🎵 Музыканы қосу</button>
+
+            <div class="wish-list">
+                <div class="wish-item animate__animated animate__fadeInLeft">💐 Тәте, денсаулығыңыз мықты, жасыңыз ұзақ болсын!</div>
+                <div class="wish-item animate__animated animate__fadeInLeft">👩‍👩‍👧‍👦 Жақындарыңыздың қызығына тоймай жүре беріңіз!</div>
+                <div class="wish-item animate__animated animate__fadeInLeft">🏠 Шаңырағыңыздан бақ-береке кетпесін!</div>
+                <div class="wish-item animate__animated animate__fadeInLeft">🌟 Әрқашан күліп-ойнап, аман-есен жүріңіз!</div>
+            </div>
+
+            <div class="write-wish-section">
+                <p style="font-size: 14px; color: #555;">✉️ Өз тілегіңізді жазыңыз:</p>
+                <textarea id="userWish" placeholder="Тілегіңізді осында қалдырыңыз..."></textarea>
+                <button id="sendBtn" class="send-btn" onclick="sendToEnvelope()">📩 Конвертке салу</button>
+            </div>
+
+            <p style="margin-top:25px; font-weight: 900; color:#6a1b9a; font-size: 13px;">Ізгі тілекпен, бауырыңыздан ✨</p>
+        </div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+
+        function fireConfetti() {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+
+        function startApp() {
+            fireConfetti();
+            document.getElementById('intro-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-overlay').style.display = 'none';
+                document.getElementById('main-content').classList.add('active');
+            }, 800);
+        }
+
+        function toggleMusic() {
+            fireConfetti();
+            const btn = document.getElementById('musicBtn');
+            if (music.paused) {
+                music.play();
+                btn.innerText = "⏸ Музыканы тоқтату";
+                btn.style.background = "var(--green)";
+            } else {
+                music.pause();
+                btn.innerText = "🎵 Музыканы қосу";
+                btn.style.background = "var(--pink)";
+            }
+        }
+
+        function sendToEnvelope() {
+            const wish = document.getElementById('userWish').value;
+            const btn = document.getElementById('sendBtn');
+            
+            if(wish) {
+                fireConfetti();
+                btn.innerText = "✅ Салынды!";
+                document.getElementById('userWish').value = "";
+                setTimeout(() => { btn.innerText = "📩 Конвертке салу"; }, 3000);
+            }
+        }
+
+        VanillaTilt.init(document.querySelector("#tilt-card"), { max: 10, speed: 400 });
+    </script>
+</body>
+</html>
